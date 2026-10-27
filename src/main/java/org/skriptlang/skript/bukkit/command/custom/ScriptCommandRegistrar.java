@@ -1,6 +1,7 @@
 package org.skriptlang.skript.bukkit.command.custom;
 
 import ch.njol.skript.Skript;
+import ch.njol.skript.util.region.TaskUtils;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
@@ -61,7 +62,7 @@ public final class ScriptCommandRegistrar {
 					commandRegistrar.register(command.node(), command.description(), command.aliases()));
 				processRegistrationSet();
 				// once command registration has finished, and new help initialized, add in our custom entries
-				Bukkit.getScheduler().runTask(plugin, () -> {
+				TaskUtils.getGlobalScheduler().runTask(() -> {
 					HelpMap helpMap = Bukkit.getHelpMap();
 					indexHelpTopic.clear();
 					indexHelpTopic.replaceExisting(helpMap);
@@ -91,7 +92,7 @@ public final class ScriptCommandRegistrar {
 			}
 
 			// we have to delay replacing the existing help index entry since it does not yet exist
-			Bukkit.getScheduler().runTask(plugin, () -> indexHelpTopic.replaceExisting(Bukkit.getHelpMap()));
+			TaskUtils.getGlobalScheduler().runTask(() -> indexHelpTopic.replaceExisting(Bukkit.getHelpMap()));
 		});
 	}
 
@@ -110,8 +111,8 @@ public final class ScriptCommandRegistrar {
 	 * @see #register(ScriptBrigadierCommand)
 	 */
 	public static void processRegistrations() {
-		if (!Bukkit.isPrimaryThread()) {
-			Bukkit.getScheduler().runTask(plugin, ScriptCommandRegistrar::processRegistrations);
+		if (!Bukkit.isGlobalTickThread()) {
+			TaskUtils.getGlobalScheduler().runTask(ScriptCommandRegistrar::processRegistrations);
 			return;
 		}
 
@@ -229,8 +230,8 @@ public final class ScriptCommandRegistrar {
 	 * @see #unregister(ScriptBrigadierCommand)
 	 */
 	public static void processUnregistrations() {
-		if (!Bukkit.isPrimaryThread()) {
-			Bukkit.getScheduler().runTask(plugin, ScriptCommandRegistrar::processUnregistrations);
+		if (!Bukkit.isGlobalTickThread()) {
+			TaskUtils.getGlobalScheduler().runTask(ScriptCommandRegistrar::processUnregistrations);
 			return;
 		}
 

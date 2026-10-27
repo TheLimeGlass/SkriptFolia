@@ -4,7 +4,7 @@ import ch.njol.skript.ScriptLoader;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.Config;
 import ch.njol.skript.skcommand.SkriptCommand.SubCommand;
-import org.bukkit.Bukkit;
+import ch.njol.skript.util.region.TaskUtils;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript.lang.script.Script;
@@ -41,7 +41,7 @@ class RestoreCommand extends SubCommand {
 		String targetFolderName = LocalDateTime.now().format(formatter);
 		Path targetFolder = DUMP_FOLDER.resolve(targetFolderName);
 
-		Bukkit.getScheduler().runTaskAsynchronously(Skript.getInstance(), () -> {
+		TaskUtils.getGlobalScheduler().runTaskAsync(() -> {
 			info(sender, "restore.restoring");
 			restoreScripts(sender, targetFolder);
 			info(sender, "restore.restored", targetFolder);

@@ -87,7 +87,7 @@ public class RuntimeErrorManager implements Closeable {
 	 * @param frameLength The length of a frame in ticks.
 	 */
 	public RuntimeErrorManager(long frameLength) {
-		task = TaskUtils.getGlobalScheduler().runTaskLater(() -> {
+		task = TaskUtils.getGlobalScheduler().runTaskTimerAsync(() -> {
 			for (var entry : filterMap.entrySet()) {
 				RuntimeErrorFilter filter = entry.getKey();
 				if (filter == null)
@@ -102,7 +102,7 @@ public class RuntimeErrorManager implements Closeable {
 				consumers.forEach(consumer -> consumer.printFrameOutput(warningFrame.getFrameOutput(), Level.WARNING));
 				warningFrame.nextFrame();
 			}
-		}, frameLength);
+		}, frameLength, frameLength);
 	}
 
 	/**

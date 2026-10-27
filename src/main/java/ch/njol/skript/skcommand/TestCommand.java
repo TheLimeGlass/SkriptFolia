@@ -8,6 +8,7 @@ import ch.njol.skript.test.runner.SkriptTestEvent;
 import ch.njol.skript.test.runner.TestMode;
 import ch.njol.skript.test.runner.TestTracker;
 import ch.njol.skript.test.utils.TestResults;
+import ch.njol.skript.util.region.TaskUtils;
 import ch.njol.util.StringUtils;
 import com.google.gson.GsonBuilder;
 import org.bukkit.Bukkit;
@@ -62,7 +63,7 @@ class TestCommand extends SubCommand {
 		ScriptLoader.loadScripts(scriptFile, errorCounter)
 			.thenAccept(scriptInfo ->
 				// Code should run on server thread
-				Bukkit.getScheduler().scheduleSyncDelayedTask(Skript.getInstance(), () -> {
+				TaskUtils.getGlobalScheduler().runTask(() -> {
 					Bukkit.getPluginManager().callEvent(new SkriptTestEvent()); // Run it
 					ScriptLoader.unloadScripts(ScriptLoader.getLoadedScripts());
 

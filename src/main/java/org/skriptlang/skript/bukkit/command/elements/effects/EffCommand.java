@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandException;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -24,6 +25,7 @@ import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.VariableString;
 import ch.njol.skript.util.StringMode;
 import ch.njol.skript.util.Utils;
+import ch.njol.skript.util.region.TaskUtils;
 import ch.njol.util.Kleenean;
 import org.skriptlang.skript.log.runtime.RuntimeErrorProducer;
 import org.skriptlang.skript.registration.SyntaxInfo;
@@ -107,6 +109,18 @@ public class EffCommand extends Effect {
 
 	@ApiStatus.Internal
 	public static boolean dispatchCommand(CommandSender sender, String command, RuntimeErrorProducer errorProducer) {
+		if (sender instanceof Entity entity && !Bukkit.isOwnedByCurrentRegion(entity)) {
+			TaskUtils.getEntityScheduler(entity).runTask(() -> dispatchCommand(sender, command, errorProducer));
+			return true;
+		} else if (Bukkit.isGlobalTickThread() || (sender instanceof Entity entity && Bukkit.isOwnedByCurrentRegion(entity))) {
+			return dispatchCommandNow(sender, command, errorProducer);
+		} else {
+			TaskUtils.getGlobalScheduler().runTask(() -> dispatchCommand(sender, command, errorProducer));
+			return true;
+		}
+	}
+
+	private static boolean dispatchCommandNow(CommandSender sender, String command, RuntimeErrorProducer errorProducer) {
 		try {
 			if (sender instanceof Player player) {
 				PlayerCommandPreprocessEvent event = new PlayerCommandPreprocessEvent(player, "/" + command);
